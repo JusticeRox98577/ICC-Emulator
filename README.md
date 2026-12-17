@@ -56,12 +56,15 @@ Windows (PowerShell): `scripts\create-avd.ps1`, then `scripts\start.ps1`.
 Then, from the computer:
 
 ```sh
-printf 'GETI 557844999\n' | nc 127.0.0.1 8899
-printf 'SIM GEAR D\n' | nc 127.0.0.1 8899
-printf 'SIM SPEED 50\n' | nc 127.0.0.1 8899
+scripts/bridge.sh GETI 557844999
+scripts/bridge.sh SIM GEAR D
+scripts/bridge.sh SIM SPEED 50
 ```
 
-The first answers `OK 2` (start.sh forwards port 8899 to the emulator).
+The first answers `OK 2` (start.sh forwards port 8899 to the emulator). `bridge.sh` is a small wrapper around
+`nc`. To use `nc` yourself, keep its input open for a moment, like
+`(printf 'GETI 557844999\n'; sleep 1) | nc 127.0.0.1 8899`: macOS's `nc` closes its sending side when the input
+ends, and adb's port forward takes that as a hang-up, so a plain `printf ... | nc` gets no reply on a Mac.
 
 Options of `start.sh`: `--tz <zone>` (default UTC), `--no-boot` (set up an emulator that is already running),
 `--apk <file>` (also install your app), `--wipe`, `--headless`, `--adb-tcp` (see [ADB on port 9250](#adb-on-port-9250)).
@@ -267,7 +270,7 @@ the kit is compatible with.
 
 ```
 README.md, LICENSE
-scripts/       create-avd.sh / .ps1, start.sh / .ps1
+scripts/       create-avd.sh / .ps1, start.sh / .ps1, build.sh, bridge.sh
 sim-app/       the simulator app (its own Gradle project)
   src/main/assets/catalog.json   the property catalog
   src/main/java/.../core/        protocol, catalog, values, behaviour (plain Kotlin, unit-tested)
