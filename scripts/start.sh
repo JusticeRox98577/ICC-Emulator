@@ -111,7 +111,14 @@ sleep 2
 "${ADB[@]}" forward tcp:8899 tcp:8899 >/dev/null
 echo "Bridge check (from the computer):"
 if command -v nc >/dev/null 2>&1; then
-  printf 'GETI 557844999\n' | nc -w 2 127.0.0.1 8899 || echo "  (no reply yet; the app may still be starting)"
+  reply=""
+  for _ in $(seq 1 10); do
+    reply="$(printf 'GETI 557844999\n' | nc -w 2 127.0.0.1 8899 2>/dev/null || true)"
+    [ -n "$reply" ] && break
+    sleep 2
+  done
+  if [ -n "$reply" ]; then echo "  GETI 557844999 -> $reply"
+  else echo "  no reply after 20 s: open the ICC Simulator app in the emulator and check it says the bridge is running"; fi
 else
   echo "  nc not found; try: printf 'GETI 557844999\\n' | nc 127.0.0.1 8899"
 fi
