@@ -102,7 +102,7 @@ sh_ setprop debug.nova.icc_sim 1
 APK="$KIT/sim-app/build/outputs/apk/debug/icc-sim-debug.apk"
 if [ ! -f "$APK" ]; then
   echo "Building the simulator app..."
-  (cd "$KIT/sim-app" && ./gradlew assembleDebug -q)
+  "$HERE/build.sh" -q
 fi
 echo "Installing the simulator app"
 "${ADB[@]}" install -r -g "$APK"

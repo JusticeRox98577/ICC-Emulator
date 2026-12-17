@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the Android emulator "icc-sim": Android 8.1 (API 27), x86_64, a 1080x1920 portrait screen.
+# Creates the Android emulator "icc-sim": Android 8.1 (API 27), x86_64 (arm64-v8a on Apple-chip Macs and ARM Linux), a 1080x1920 portrait screen.
 #
 #   scripts/create-avd.sh [--google-apis] [--force]
 #
@@ -41,7 +41,8 @@ find_tool() {
 SDKMANAGER="$(find_tool sdkmanager)" || { echo "sdkmanager not found: install the SDK command-line tools." >&2; exit 1; }
 AVDMANAGER="$(find_tool avdmanager)" || { echo "avdmanager not found: install the SDK command-line tools." >&2; exit 1; }
 
-IMAGE="system-images;android-27;${VARIANT};x86_64"
+case "$(uname -m)" in arm64|aarch64) ABI="arm64-v8a" ;; *) ABI="x86_64" ;; esac
+IMAGE="system-images;android-27;${VARIANT};${ABI}"
 echo "Installing (if needed): emulator, platform-tools, $IMAGE"
 yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
 "$SDKMANAGER" --install "emulator" "platform-tools" "$IMAGE"

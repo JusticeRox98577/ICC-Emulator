@@ -9,7 +9,7 @@ emulator, without the car.
 
 The kit gives you:
 
-- an Android 8.1 (API 27) x86_64 emulator set up like the ICC where an emulator can be: a 1080x1920 portrait screen
+- an Android 8.1 (API 27) emulator (x86_64, or arm64 on Apple-chip Macs) set up like the ICC where an emulator can be: a 1080x1920 portrait screen
   at 128 dpi, a 1280x400 second display for the climate strip and a 1280x400 stand-in for the driver display;
 - a simulator app that plays the car underneath: it serves the vehicle property bridge on `127.0.0.1:8899` with
   the car's full property catalog, keeps settings, reacts to climate presses, moves windows, drains and charges the
@@ -23,31 +23,42 @@ It is not the car's software and does not contain any of it. See [What is not in
 
 - The Android SDK with the command-line tools (`sdkmanager`, `avdmanager`), `platform-tools` and the `emulator`.
   Android Studio installs all of these; set `ANDROID_HOME` to the SDK folder.
-- The system image `system-images;android-27;default;x86_64` (the scripts download it). The `google_apis` image
+- The system image `system-images;android-27;default;x86_64`, or `…;arm64-v8a` on Apple-chip Macs and ARM Linux (the scripts pick and download it). The `google_apis` image
   works too (`create-avd.sh --google-apis`), but it doesn't allow `adb root`, which a few setup steps use.
-- A computer that can run an x86_64 emulator with hardware acceleration (KVM on Linux, HAXM/WHPX on Windows,
-  Hypervisor.framework on Intel Macs). Apple Silicon Macs can't run x86_64 Android 8.1 images.
-- JDK 17 to build the simulator app (Android Studio's bundled JDK is fine).
+- Hardware acceleration: KVM on Linux, WHPX on Windows, Hypervisor.framework on Macs (Intel or Apple chip).
+- A JDK 17 to 21 to build the simulator app. Android Studio's bundled JDK is fine, and `scripts/build.sh` finds it.
 - For the scripts: bash 3.2 or later (Linux, macOS, Git Bash or WSL) or PowerShell on Windows; `nc` is handy for talking to
   the bridge from the computer.
 
 ## Quick start
 
+macOS or Linux (paste these as they are):
+
 ```sh
 git clone https://github.com/JusticeRox98577/icc-emulator
 cd icc-emulator
-scripts/create-avd.sh          # once: makes the AVD "icc-sim" (Windows: scripts\create-avd.ps1)
-(cd sim-app && ./gradlew assembleDebug)
-scripts/start.sh               # boots it, adds the displays, installs and starts the simulator (Windows: scripts\start.ps1)
+scripts/create-avd.sh
+scripts/build.sh
+scripts/start.sh
 ```
+
+- `create-avd.sh` is needed once: it makes the AVD "icc-sim".
+- `build.sh` builds the simulator app. It picks a JDK 17 to 21 by itself (Android Studio's bundled one, or any
+  installed 17 or 21), since a newer default Java (Gradle fails with just a version number, like `27.0.1.1`) won't do.
+- `start.sh` boots the emulator, adds the displays, installs and starts the simulator. It builds the app first if
+  you skipped `build.sh`.
+
+Windows (PowerShell): `scripts\create-avd.ps1`, then `scripts\start.ps1`.
 
 Then, from the computer:
 
 ```sh
-printf 'GETI 557844999\n' | nc 127.0.0.1 8899     # -> OK 2   (start.sh forwards the port)
+printf 'GETI 557844999\n' | nc 127.0.0.1 8899
 printf 'SIM GEAR D\n' | nc 127.0.0.1 8899
 printf 'SIM SPEED 50\n' | nc 127.0.0.1 8899
 ```
+
+The first answers `OK 2` (start.sh forwards port 8899 to the emulator).
 
 Options of `start.sh`: `--tz <zone>` (default UTC), `--no-boot` (set up an emulator that is already running),
 `--apk <file>` (also install your app), `--wipe`, `--headless`, `--adb-tcp` (see [ADB on port 9250](#adb-on-port-9250)).
