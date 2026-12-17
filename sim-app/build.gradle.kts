@@ -1,6 +1,6 @@
 plugins {
-    id("com.android.application") version "8.7.2"
-    id("org.jetbrains.kotlin.android") version "2.0.21"
+    // AGP 9 builds Kotlin itself (no separate Kotlin plugin). Gradle 9.9 runs on Java 17 up to the newest JDKs.
+    id("com.android.application") version "9.5.3"
 }
 
 android {
@@ -24,9 +24,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = "17"
     }
     lint {
         // targetSdk 27 on purpose (it matches the car); the store rules don't apply to a dev tool.

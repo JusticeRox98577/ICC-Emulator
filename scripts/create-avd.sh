@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Creates the Android emulator "icc-sim": Android 8.1 (API 27), x86_64 (arm64-v8a on Apple-chip Macs and ARM Linux), a 1080x1920 portrait screen.
+# Creates the Android emulator "icc-sim": Android 8.1 (API 27, like the ICC) on x86_64, a 1080x1920 portrait screen.
+# On Apple-chip Macs and ARM Linux it uses arm64 and Android 9 (API 28) instead: Android 8.1's arm64 image hangs and
+# crashes there. --api picks another level (for example --api 30 if 28 doesn't boot either).
 #
-#   scripts/create-avd.sh [--google-apis] [--force]
+#   scripts/create-avd.sh [--api N] [--google-apis] [--force]
 #
 # Needs the Android SDK command-line tools (sdkmanager, avdmanager) and the emulator. Set ANDROID_HOME (or
 # ANDROID_SDK_ROOT) to your SDK folder. The system image is downloaded by sdkmanager if it isn't there yet.
@@ -13,13 +15,16 @@ set -euo pipefail
 NAME="icc-sim"
 VARIANT="default"          # "default" (AOSP, allows adb root) or "google_apis"
 FORCE=0
-for a in "$@"; do
-  case "$a" in
+API=""
+while [ $# -gt 0 ]; do
+  case "$1" in
     --google-apis) VARIANT="google_apis" ;;
     --force) FORCE=1 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
-    *) echo "unknown option: $a" >&2; exit 2 ;;
+    --api) API="$2"; shift ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
+  shift
 done
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -41,8 +46,11 @@ find_tool() {
 SDKMANAGER="$(find_tool sdkmanager)" || { echo "sdkmanager not found: install the SDK command-line tools." >&2; exit 1; }
 AVDMANAGER="$(find_tool avdmanager)" || { echo "avdmanager not found: install the SDK command-line tools." >&2; exit 1; }
 
-case "$(uname -m)" in arm64|aarch64) ABI="arm64-v8a" ;; *) ABI="x86_64" ;; esac
-IMAGE="system-images;android-27;${VARIANT};${ABI}"
+case "$(uname -m)" in arm64|aarch64) ABI="arm64-v8a"; DEF_API=28 ;; *) ABI="x86_64"; DEF_API=27 ;; esac
+API="${API:-$DEF_API}"
+case "$API" in ''|*[!0-9]*) echo "--api needs a number, like 28" >&2; exit 2 ;; esac
+[ "$API" = 27 ] || echo "Note: API $API, not the ICC's 27 (Android 8.1). The simulator and the bridge work the same."
+IMAGE="system-images;android-${API};${VARIANT};${ABI}"
 echo "Installing (if needed): emulator, platform-tools, $IMAGE"
 yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
 "$SDKMANAGER" --install "emulator" "platform-tools" "$IMAGE"

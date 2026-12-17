@@ -1,5 +1,4 @@
-// The ICC simulator app: its own small Gradle project (same Gradle, Android Gradle Plugin and Kotlin versions
-// as Driftwood's android/ project, so both build from the same offline cache).
+// The ICC simulator app: its own small Gradle project (Gradle 9.9, so it builds on Java 17 to 27).
 pluginManagement {
     repositories {
         google()
